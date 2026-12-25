@@ -8,9 +8,9 @@ import com.xopoirier.booking_system.shared.BaseRepo;
 
 public interface EventRepository extends BaseRepo<Event, Long>{
     
-    List<Event> findByDateAfterOrderByDateDesc(Instant now);
+    List<Event> findByDateAfterOrderByDateAsc(Instant now);
 
-    List<Event> findByNameContainingIgnoreCaseOrderByDateDesc(String name);
+    List<Event> findByNameContainingIgnoreCaseAndDateAfterOrderByDateAsc(String name, Instant now);
 
-    List<Event> findByCategory_CategoryIdOrderByDateDesc(Long categoryId);
+    List<Event> findByCategory_CategoryIdAndDateAfterOrderByDateAsc(Long categoryId, Instant now);
 }
