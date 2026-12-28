@@ -38,6 +38,12 @@ public class TicketTier {
     @Column(nullable=false)
     private int capacity;
     
+    @Column(name = "reserved_quantity", nullable = false)
+    private int reservedQuantity = 0;
+
+    @Column(name = "sold_quantity", nullable = false)
+    private int soldQuantity = 0;
+    
     @Column(name = "sales_start_date")
     private Instant salesStartDate;
 
