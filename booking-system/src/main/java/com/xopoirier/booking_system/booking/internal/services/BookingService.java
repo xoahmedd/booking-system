@@ -19,6 +19,8 @@ import com.xopoirier.booking_system.booking.internal.repositories.BookingItemRep
 import com.xopoirier.booking_system.booking.internal.repositories.BookingRepository;
 import com.xopoirier.booking_system.event.api.EventInfo;
 import com.xopoirier.booking_system.event.api.ReservationService;
+import com.xopoirier.booking_system.payment.api.PaymentConfirmation;
+import com.xopoirier.booking_system.payment.api.PaymentResult;
 import com.xopoirier.booking_system.shared.exceptions.BadRequestException;
 import com.xopoirier.booking_system.shared.exceptions.NotFoundException;
 
@@ -31,13 +33,15 @@ public class BookingService{
     private final ReservationService reservationService;
     private final EventInfo eventInfo;
     private final BookingMapper bookingMapper;
+    private final PaymentConfirmation paymentConfirmation;
     
-    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper) {
+    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation) {
         this.bookingRepository=bookingRepository;
         this.reservationService=reservationService;
         this.eventInfo=eventInfo;
         this.bookingItemRepository=bookingItemRepository;
         this.bookingMapper=bookingMapper;
+        this.paymentConfirmation=paymentConfirmation;
     }
     
     @Transactional
@@ -90,7 +94,7 @@ public class BookingService{
     }
 
     @Transactional
-    public BookingResponse confirmBookingById(Long bookingId){
+    public BookingResponse confirmBookingById(Long bookingId, String idempotencyKey){
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new NotFoundException("booking not found with id: " + bookingId));
         if (!(booking.getStatus()==BookingStatus.PENDING_PAYMENT)){
             throw new BadRequestException("can't confirm non pending booking");
@@ -106,7 +110,10 @@ public class BookingService{
         }
         booking.setStatus(BookingStatus.CONFIRMED);
         booking.setConfirmedAt(Instant.now());
-
+        PaymentResult result = paymentConfirmation.createPayment(bookingId, booking.getTotalAmount(), idempotencyKey);
+        if (!result.successful()){
+            throw new BadRequestException("payment was not succesful");
+        }
         return bookingMapper.toBookingResponse(booking, bookingItems);
     }
 

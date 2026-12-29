@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -45,8 +46,8 @@ public class BookingController {
     }
     
     @PatchMapping("/{id}/confirm")
-    public ResponseEntity<BookingResponse> confirmBooking(@PathVariable Long id){
-        return ResponseEntity.ok(bookingService.confirmBookingById(id));
+    public ResponseEntity<BookingResponse> confirmBooking(@PathVariable Long id, @RequestHeader("Idempotency-Key") String idempotencyKey){
+        return ResponseEntity.ok(bookingService.confirmBookingById(id, idempotencyKey));
     }
 
     @PatchMapping("/{id}/cancel")
