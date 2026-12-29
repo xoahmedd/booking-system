@@ -23,6 +23,7 @@ import com.xopoirier.booking_system.payment.api.PaymentConfirmation;
 import com.xopoirier.booking_system.payment.api.PaymentResult;
 import com.xopoirier.booking_system.shared.exceptions.BadRequestException;
 import com.xopoirier.booking_system.shared.exceptions.NotFoundException;
+import com.xopoirier.booking_system.ticket.api.TicketCreation;
 
 
 
@@ -34,14 +35,16 @@ public class BookingService{
     private final EventInfo eventInfo;
     private final BookingMapper bookingMapper;
     private final PaymentConfirmation paymentConfirmation;
+    private final TicketCreation ticketCreation;
     
-    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation) {
+    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation, TicketCreation ticketCreation) {
         this.bookingRepository=bookingRepository;
         this.reservationService=reservationService;
         this.eventInfo=eventInfo;
         this.bookingItemRepository=bookingItemRepository;
         this.bookingMapper=bookingMapper;
         this.paymentConfirmation=paymentConfirmation;
+        this.ticketCreation=ticketCreation;
     }
     
     @Transactional
@@ -113,6 +116,10 @@ public class BookingService{
         PaymentResult result = paymentConfirmation.createPayment(bookingId, booking.getTotalAmount(), idempotencyKey);
         if (!result.successful()){
             throw new BadRequestException("payment was not succesful");
+        }
+        //ticketing
+        for (BookingItem item : bookingItems) {
+            ticketCreation.createTickets(bookingId, item.getTicketTierId(), item.getQuantity());
         }
         return bookingMapper.toBookingResponse(booking, bookingItems);
     }

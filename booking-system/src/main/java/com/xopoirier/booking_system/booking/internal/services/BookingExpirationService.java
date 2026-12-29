@@ -3,6 +3,8 @@ package com.xopoirier.booking_system.booking.internal.services;
 import java.time.Instant;
 import java.util.List;
 
+import org.springframework.stereotype.Service;
+
 import com.xopoirier.booking_system.booking.internal.entities.Booking;
 import com.xopoirier.booking_system.booking.internal.entities.BookingItem;
 import com.xopoirier.booking_system.booking.internal.entities.BookingStatus;
@@ -12,6 +14,7 @@ import com.xopoirier.booking_system.event.api.ReservationService;
 
 import jakarta.transaction.Transactional;
 
+@Service
 public class BookingExpirationService {
 
     private final BookingRepository bookingRepository;
