@@ -21,5 +21,12 @@ public class EventDateImpl implements EventDate{
         Event event = eventRepository.findById(eventId).orElseThrow(()->new NotFoundException("event not found with id: " + eventId));
         return event.getDate();
     }
+
+    @Override
+    public Instant getEventDateByTicketTierId(Long ticketTierId) {
+        Event event = eventRepository.findByTicketTiers_TicketTierId(ticketTierId).orElseThrow(()->new NotFoundException("event not found with id: " + ticketTierId));
+        return event.getDate();
+    }
+    
     
 }

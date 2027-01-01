@@ -2,6 +2,7 @@ package com.xopoirier.booking_system.event.internal.repositories;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 
@@ -22,4 +23,6 @@ public interface EventRepository extends BaseRepo<Event, Long>{
 
     @EntityGraph(attributePaths = {"category", "ticketTiers"})
     List<Event> findByCategory_CategoryIdAndDateAfterOrderByDateAsc(Long categoryId, Instant now);
+
+    Optional<Event> findByTicketTiers_TicketTierId(Long ticketTierId);
 }

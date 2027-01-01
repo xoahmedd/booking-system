@@ -5,9 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.modulith.events.ApplicationModuleListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xopoirier.booking_system.booking.api.BookingConfirmedEvent;
 import com.xopoirier.booking_system.event.api.EventDate;
 import com.xopoirier.booking_system.event.api.EventDef;
 import com.xopoirier.booking_system.shared.exceptions.BadRequestException;
@@ -27,6 +29,13 @@ public class TicketCreationService implements TicketCreation {
         this.ticketRepository = ticketRepository;
         this.eventDate = eventDate;
         this.eventDef = eventDef;
+    }
+
+    @ApplicationModuleListener
+    public void onBookingConfirmed(BookingConfirmedEvent event) {
+        for (BookingConfirmedEvent.Item item : event.items()) {
+            createTickets(event.bookingId(), item.ticketTierId(), item.quantity());
+        }
     }
 
     @Transactional

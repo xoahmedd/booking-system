@@ -1,6 +1,7 @@
 package com.xopoirier.booking_system.security.internal.services;
 
 import java.time.Instant;
+import java.util.UUID;
 
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -29,6 +30,7 @@ public class JwtService {
         Instant now = Instant.now();
 
         JwtClaimsSet claims = JwtClaimsSet.builder()
+                .id(UUID.randomUUID().toString())
                 .issuer("booking-system")
                 .issuedAt(now)
                 .expiresAt(now.plusMillis(jwtProperties.expiration()))

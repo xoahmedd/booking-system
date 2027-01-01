@@ -3,6 +3,8 @@ package com.xopoirier.booking_system.booking.internal.entities;
 import java.math.BigDecimal;
 import java.time.Instant;
 
+import com.xopoirier.booking_system.booking.api.BookingStatus;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

@@ -5,6 +5,7 @@ import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import com.xopoirier.booking_system.booking.api.BookingDto;
 import com.xopoirier.booking_system.booking.internal.dtos.BookingItemResponse;
 import com.xopoirier.booking_system.booking.internal.dtos.BookingResponse;
 import com.xopoirier.booking_system.booking.internal.entities.Booking;
@@ -21,4 +22,6 @@ public interface BookingMapper {
         expression = "java(bookingItem.getUnitPrice().multiply(java.math.BigDecimal.valueOf(bookingItem.getQuantity())))"
     )
     BookingItemResponse toBookingItemResponse(BookingItem bookingItem);
+
+    BookingDto toBookingDto(Booking booking);
 }

@@ -5,9 +5,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.xopoirier.booking_system.booking.api.BookingStatus;
 import com.xopoirier.booking_system.booking.internal.entities.Booking;
 import com.xopoirier.booking_system.booking.internal.entities.BookingItem;
-import com.xopoirier.booking_system.booking.internal.entities.BookingStatus;
 import com.xopoirier.booking_system.booking.internal.repositories.BookingItemRepository;
 import com.xopoirier.booking_system.booking.internal.repositories.BookingRepository;
 import com.xopoirier.booking_system.event.api.ReservationService;

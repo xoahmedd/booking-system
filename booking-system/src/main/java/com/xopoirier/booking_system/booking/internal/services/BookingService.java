@@ -7,15 +7,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.xopoirier.booking_system.booking.api.BookingConfirmedEvent;
+import com.xopoirier.booking_system.booking.api.BookingStatus;
 import com.xopoirier.booking_system.booking.internal.dtos.BookingResponse;
 import com.xopoirier.booking_system.booking.internal.dtos.CreateBookingRequest;
 import com.xopoirier.booking_system.booking.internal.entities.Booking;
 import com.xopoirier.booking_system.booking.internal.entities.BookingItem;
-import com.xopoirier.booking_system.booking.internal.entities.BookingStatus;
 import com.xopoirier.booking_system.booking.internal.mappers.BookingMapper;
 import com.xopoirier.booking_system.booking.internal.repositories.BookingItemRepository;
 import com.xopoirier.booking_system.booking.internal.repositories.BookingRepository;
@@ -26,7 +28,6 @@ import com.xopoirier.booking_system.payment.api.PaymentResult;
 import com.xopoirier.booking_system.security.api.CurrentUserProvider;
 import com.xopoirier.booking_system.shared.exceptions.BadRequestException;
 import com.xopoirier.booking_system.shared.exceptions.NotFoundException;
-import com.xopoirier.booking_system.ticket.api.TicketCreation;
 
 
 
@@ -38,17 +39,17 @@ public class BookingService{
     private final EventInfo eventInfo;
     private final BookingMapper bookingMapper;
     private final PaymentConfirmation paymentConfirmation;
-    private final TicketCreation ticketCreation;
+    private final ApplicationEventPublisher eventPublisher;
     private final CurrentUserProvider currentUserProvider;
     
-    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation, TicketCreation ticketCreation, CurrentUserProvider currentUserProvider) {
+    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation, ApplicationEventPublisher eventPublisher, CurrentUserProvider currentUserProvider) {
         this.bookingRepository=bookingRepository;
         this.reservationService=reservationService;
         this.eventInfo=eventInfo;
         this.bookingItemRepository=bookingItemRepository;
         this.bookingMapper=bookingMapper;
         this.paymentConfirmation=paymentConfirmation;
-        this.ticketCreation=ticketCreation;
+        this.eventPublisher=eventPublisher;
         this.currentUserProvider=currentUserProvider;
     }
     
@@ -126,9 +127,10 @@ public class BookingService{
             throw new BadRequestException("payment was not succesful");
         }
         //ticketing
-        for (BookingItem item : bookingItems) {
-            ticketCreation.createTickets(bookingId, item.getTicketTierId(), item.getQuantity());
-        }
+        List<BookingConfirmedEvent.Item> eventItems = bookingItems.stream()
+            .map(item -> new BookingConfirmedEvent.Item(item.getTicketTierId(), item.getQuantity()))
+            .toList();
+        eventPublisher.publishEvent(new BookingConfirmedEvent(bookingId, eventItems));
         return bookingMapper.toBookingResponse(booking, bookingItems);
     }
 

@@ -1,4 +1,4 @@
-package com.xopoirier.booking_system.booking.internal.entities;
+package com.xopoirier.booking_system.booking.api;
 
 public enum BookingStatus {
     PENDING_PAYMENT,
