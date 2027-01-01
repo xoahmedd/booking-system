@@ -5,7 +5,9 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +23,7 @@ import com.xopoirier.booking_system.event.api.EventInfo;
 import com.xopoirier.booking_system.event.api.ReservationService;
 import com.xopoirier.booking_system.payment.api.PaymentConfirmation;
 import com.xopoirier.booking_system.payment.api.PaymentResult;
+import com.xopoirier.booking_system.security.api.CurrentUserProvider;
 import com.xopoirier.booking_system.shared.exceptions.BadRequestException;
 import com.xopoirier.booking_system.shared.exceptions.NotFoundException;
 import com.xopoirier.booking_system.ticket.api.TicketCreation;
@@ -36,8 +39,9 @@ public class BookingService{
     private final BookingMapper bookingMapper;
     private final PaymentConfirmation paymentConfirmation;
     private final TicketCreation ticketCreation;
+    private final CurrentUserProvider currentUserProvider;
     
-    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation, TicketCreation ticketCreation) {
+    public BookingService(BookingRepository bookingRepository, ReservationService reservationService, EventInfo eventInfo, BookingItemRepository bookingItemRepository, BookingMapper bookingMapper, PaymentConfirmation paymentConfirmation, TicketCreation ticketCreation, CurrentUserProvider currentUserProvider) {
         this.bookingRepository=bookingRepository;
         this.reservationService=reservationService;
         this.eventInfo=eventInfo;
@@ -45,6 +49,7 @@ public class BookingService{
         this.bookingMapper=bookingMapper;
         this.paymentConfirmation=paymentConfirmation;
         this.ticketCreation=ticketCreation;
+        this.currentUserProvider=currentUserProvider;
     }
     
     @Transactional
@@ -70,6 +75,7 @@ public class BookingService{
             bookingItems.add(bookingItem);
         }
         Booking booking = new Booking();
+        booking.setUserId(currentUserProvider.getCurrentUserId());
         booking.setStatus(BookingStatus.PENDING_PAYMENT);
         booking.setTotalAmount(bookingCost);
         booking.setCreatedAt(Instant.now());
@@ -85,6 +91,7 @@ public class BookingService{
     @Transactional
     public void cancelBookingById(Long bookingId){
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new NotFoundException("booking not found with id: " + bookingId));
+        checkBookingOwnership(booking);
         if (!(booking.getStatus()==BookingStatus.PENDING_PAYMENT)){
             throw new BadRequestException("can't cancel non pending booking");
         }
@@ -99,6 +106,7 @@ public class BookingService{
     @Transactional
     public BookingResponse confirmBookingById(Long bookingId, String idempotencyKey){
         Booking booking = bookingRepository.findById(bookingId).orElseThrow(()->new NotFoundException("booking not found with id: " + bookingId));
+        checkBookingOwnership(booking);
         if (!(booking.getStatus()==BookingStatus.PENDING_PAYMENT)){
             throw new BadRequestException("can't confirm non pending booking");
         }
@@ -139,9 +147,24 @@ public class BookingService{
     public BookingResponse getBookingById(Long bookingId) {
         Booking booking = bookingRepository.findById(bookingId)
             .orElseThrow(() -> new NotFoundException("booking not found with id: " + bookingId));
-        
+        checkBookingOwnership(booking);
         List<BookingItem> items = bookingItemRepository.findAllByBooking_BookingId(bookingId);
         return bookingMapper.toBookingResponse(booking, items);
+    }
+
+    private void checkBookingOwnership(Booking booking) {
+
+        if (currentUserProvider.isCurrentUserAdmin()) {
+            return;
+        }
+
+        Long currentUserId = currentUserProvider.getCurrentUserId();
+
+        if (!Objects.equals(booking.getUserId(), currentUserId)) {
+            throw new AccessDeniedException(
+                "You are not allowed to access this booking."
+            );
+        }
     }
 
 

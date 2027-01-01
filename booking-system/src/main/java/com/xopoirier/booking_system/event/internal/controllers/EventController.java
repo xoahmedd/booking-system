@@ -27,7 +27,7 @@ import com.xopoirier.booking_system.shared.exceptions.NotFoundException;
 
 
 @RestController
-@RequestMapping("/event")
+@RequestMapping("/events")
 public class EventController {
     private final EventService eventService;
     private final CategoryService categoryService;

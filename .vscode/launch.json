@@ -1,0 +1,31 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Current File",
+            "request": "launch",
+            "mainClass": "${file}"
+        },
+        {
+            "type": "java",
+            "name": "BookingSystemApplication",
+            "request": "launch",
+            "mainClass": "com.xopoirier.booking_system.BookingSystemApplication",
+            "projectName": "com.xopoirier-booking-system",
+            "env": {
+                "JWT_SECRET": "fPP0FMmSnGm440rZslueEgXVbSI/r9vLi+ow47+dCM4="
+            }
+        },
+        {
+            "type": "java",
+            "name": "SecretGenerator",
+            "request": "launch",
+            "mainClass": "com.xopoirier.booking_system.security.internal.utils.SecretGenerator",
+            "projectName": "com.xopoirier-booking-system"
+        }
+    ]
+}

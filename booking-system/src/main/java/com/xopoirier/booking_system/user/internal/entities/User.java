@@ -2,8 +2,12 @@ package com.xopoirier.booking_system.user.internal.entities;
 
 import java.time.Instant;
 
+import com.xopoirier.booking_system.user.api.UserRole;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -43,7 +47,9 @@ public class User {
     @Column(name="updated_at")
     private Instant updatedAt;
     
-    private String role;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable=false)
+    private UserRole role;
     
     
 }
