@@ -5,6 +5,7 @@ import java.time.Instant;
 import org.springframework.stereotype.Service;
 
 import com.xopoirier.booking_system.shared.exceptions.BadRequestException;
+import com.xopoirier.booking_system.shared.exceptions.NotFoundException;
 import com.xopoirier.booking_system.user.api.CreateUserCommand;
 import com.xopoirier.booking_system.user.api.UserInfo;
 import com.xopoirier.booking_system.user.api.UserInfoService;
@@ -77,5 +78,19 @@ public class UserInfoServiceImpl implements UserInfoService {
             savedUser.getPasswordHash(),
             savedUser.getRole()
         );
+    }
+    
+    @Override
+    public void updatePasswordHash(Long userId, String passwordHash) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new NotFoundException("User not found")
+                );
+
+        user.setPasswordHash(passwordHash);
+        user.setUpdatedAt(Instant.now());
+
+        userRepository.save(user);
     }
 }

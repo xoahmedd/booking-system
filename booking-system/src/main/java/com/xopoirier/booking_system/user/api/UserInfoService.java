@@ -7,4 +7,6 @@ public interface UserInfoService {
 
     UserInfo createUser(CreateUserCommand command);
 
+    void updatePasswordHash(Long userId, String passwordHash);
+
 }
